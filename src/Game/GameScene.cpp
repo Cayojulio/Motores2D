@@ -38,17 +38,36 @@ ResourceManager* rm = GetResourceManager();
     camera->SetBounds(Inicio,Final);
 SDL_Log("Dimensiones del mundo, Ancho: %d, Largo: %d", Ancho, Largo);
     SDL_Texture* pelotita = rm->GetTexture("assets/pelotota.png");
-     SDL_Texture* Caminata = rm->GetTexture("assets/walk.png");
+     SDL_Texture* Caminata = rm->GetTexture("assets/CaminataPP.png");
      SDL_Texture* Rectangulo = rm->GetTexture("assets/rectangulo.png");   
-     SDL_Texture* Piso = rm->GetTexture("assets/Piso.png");     
+     SDL_Texture* Piso = rm->GetTexture("assets/suelo1.png");
+     SDL_Texture* Cara = rm->GetTexture("assets/HUD1.png");     
 
     m_entities.clear();
     m_collisionManager.SetEntities(&m_entities);
 
 
+    auto hud1 = std::make_unique<GameObject>("Hud1");
+    hud1->AddComponent<TransformComponent>(Vector2{480.0f, 460.0f});
+        auto* SpriteHUD1 = hud1->AddComponent<SpriteComponent>(Cara);
+    if (SpriteHUD1)
+    {
+        SpriteHUD1->Size(64.0f,64.0f); 
+        SpriteHUD1->SetLayer(100);
+        SpriteHUD1->SetAffectedByCamera(false);
+           SDL_Log("Si cargo %s", SDL_GetError());
+    }
+auto* animHud1 = hud1->AddComponent<AnimationComponent>(64,64);
+animHud1->AddClip("Neutro", 0, 4, 0.5f, true, 0);
+    m_entities.push_back(std::move(hud1));
+
+
+
+
+
 
     auto piso = std::make_unique<GameObject>("Piso");
-    auto* PisoComp  = piso->AddComponent<MapaComponent>(2000,2000,32,32);
+    auto* PisoComp  = piso->AddComponent<MapaComponent>(1000,1000,32,32);
         auto* spritePiso = piso->AddComponent<SpriteComponent>(Piso);
             if (spritePiso)
     {
@@ -71,8 +90,8 @@ SDL_Log("Dimensiones del mundo, Ancho: %d, Largo: %d", Ancho, Largo);
     auto* spriteComp = pelota->AddComponent<SpriteComponent>(pelotita);
     if (spriteComp)
     {
-        spriteComp->Size(15.0f,15.0f); 
-        spriteComp->SetLayer(1);
+        spriteComp->Size(15.0f,30.0f); 
+        spriteComp->SetLayer(5);
            SDL_Log("Si cargo %s", SDL_GetError());
     }
     m_entities.push_back(std::move(pelota));
@@ -80,43 +99,25 @@ SDL_Log("Dimensiones del mundo, Ancho: %d, Largo: %d", Ancho, Largo);
     auto player = std::make_unique<GameObject>("Player");
     player->AddComponent<TransformComponent>(Vector2{100.0f, 0.0f});
     player->AddComponent<PlayerControllerComponent>(500.0f, false);
-    player->AddComponent<ColliderComponent>(Vector2{15.0f, 50.0f});
+    player->AddComponent<ColliderComponent>(Vector2{64.0f, 64.0f});
     auto* vidas1 = player->AddComponent<VidasComponent>(5, LadoCampo::Izquierda);
     vidas1->BallTransform(ballTransform);
     vidas1->PosicionarBarras(Vector2{30.0f, 20.0f});
         auto* spriteComp2 = player->AddComponent<SpriteComponent>(Caminata);
     if (spriteComp2)
     {
-        spriteComp2->Size(15.0f,50.0f); 
-        spriteComp2->SetLayer(1);
+        spriteComp2->Size(64.0f,64.0f); 
+        spriteComp2->SetLayer(2);
            SDL_Log("Si cargo %s", SDL_GetError());
     }
-auto* animComp = player->AddComponent<AnimationComponent>();
-animComp->AddClip("WALK", 0, 8, 0.08f, true, 0);
+    
+auto* animComp = player->AddComponent<AnimationComponent>(64.0f,64.0f);
+animComp->AddClip("WALK", 0, 8, 0.06f, true, 0);
     m_player1 = player.get();
     m_entities.push_back(std::move(player));
 
 
-// Player2
-    auto player2 = std::make_unique<GameObject>("Player2");
-    player2->AddComponent<TransformComponent>(Vector2{800.0f, 0.0f});
 
-    player2->AddComponent<ColliderComponent>(Vector2{15.0f, 50.0f});
-    auto* controller2 = player2->AddComponent<PlayerControllerComponent2>(500.0f, false, true);
-    controller2->BallTransform(ballTransform);
-    controller2->BallComponent1(ballcomponent);
-    auto* vidas2 = player2->AddComponent<VidasComponent>(5, LadoCampo::Derecha);
-    vidas2->BallTransform(ballTransform);
-    vidas2->PosicionarBarras(Vector2{800.0f, 20.0f});
-        auto* spriteComp3 = player2->AddComponent<SpriteComponent>(Rectangulo);
-    if (spriteComp3)
-    {
-        spriteComp3->Size(15.0f,50.0f); 
-        spriteComp3->SetLayer(1);
-           SDL_Log("Si cargo %s", SDL_GetError());
-    }
-    m_player2 = player2.get();
-    m_entities.push_back(std::move(player2));
     camera->CenterOn(Vector2{480.0f, 270.0f});
 
 
@@ -140,21 +141,6 @@ void GameScene::HandleEvent(const SDL_Event &event)
                     m_manager->PushScene(std::make_unique<PauseScene>(m_manager));
                 }
                 break;
-
-            case SDLK_A:
-           
-            if (m_player2) 
-            {
-                if (auto *manual = m_player2->GetComponent<PlayerControllerComponent2>())
-                {
-                    manual->Activar = !manual->Activar; 
-                   
-                }
-            }
-            break;
-
-            default:
-                break;
         }
     }
 }
@@ -162,11 +148,11 @@ void GameScene::HandleEvent(const SDL_Event &event)
 void GameScene::Update(float dt)
 {
     auto* vidas1 = m_player1 ? m_player1->GetComponent<VidasComponent>() : nullptr;
-    auto* vidas2 = m_player2 ? m_player2->GetComponent<VidasComponent>() : nullptr;
+ 
 
     if (vidas1 && vidas1->Vidas_Actual <= 0)
     {
-        SDL_Log("Gana Player 2");
+        SDL_Log("Game Over");
         if (m_manager)
         {
         m_player1=nullptr;
@@ -174,15 +160,8 @@ void GameScene::Update(float dt)
         }
     }
   
-    else if (vidas2 && vidas2->Vidas_Actual <= 0)
-    {
-        SDL_Log("Gana Player 1");
-        if (m_manager)
-        {
-        m_player1=nullptr;
-            m_manager->PushScene(std::make_unique<GameOverScene>(m_manager));
-        }
-    }
+  
+    
     if (m_player1)
     {
         auto* transform = m_player1->GetComponent<TransformComponent>();

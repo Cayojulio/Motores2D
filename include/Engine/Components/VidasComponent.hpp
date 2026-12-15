@@ -31,6 +31,7 @@ void BallTransform(TransformComponent* ballTransform)
 m_ballTransform = ballTransform
 ;}
 void Daño();
+void OnCollision(GameObject *other);
 void Reset();
 void Update(float dt) override;
 void Render(SDL_Renderer* renderer);

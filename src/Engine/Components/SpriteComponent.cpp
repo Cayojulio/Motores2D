@@ -49,6 +49,7 @@ void SpriteComponent::Render(SDL_Renderer *renderer)
     // Restaurar modulaciones por defecto
     SDL_SetTextureColorMod(m_texture, 255, 255, 255);
     SDL_SetTextureAlphaMod(m_texture, 255);
+
 }
 
 void SpriteComponent::SetSrcRect(const SDL_FRect &rect)

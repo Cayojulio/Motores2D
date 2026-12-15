@@ -20,35 +20,15 @@ void VidasComponent::Reset()
 {
     Vidas_Actual = Vidas_Totales;
 }
-
+void VidasComponent::OnCollision(GameObject *other) {
+if(other->HasComponent<BallComponent>()){Daño();}
+}
 void VidasComponent::Update(float dt)
 {
-   if (!m_ballTransform) return;
-    bool golEnContra = false;
 
-    if (ladoDefendido == LadoCampo::Izquierda && m_ballTransform->position.x <= 10.0f)
-    {
-        golEnContra = true;
-    }
-    else if (ladoDefendido == LadoCampo::Derecha && m_ballTransform->position.x >= 920.0f) 
-    {
-        golEnContra = true;
+
     }
 
-    if (golEnContra)
-    {
-        Daño();
-
-       
-        m_ballTransform->position = Vector2{468.0f, 258.0f};
-
-        if (auto* ballComp = m_ballTransform->owner->GetComponent<BallComponent>())
-        {
-            ballComp->velocity.x = -220.0f;
-            ballComp->velocity.y = -180.0f;
-        }
-    }
-}
 
 void VidasComponent::Render(SDL_Renderer* renderer)
 {
